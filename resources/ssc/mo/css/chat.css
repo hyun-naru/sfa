@@ -739,7 +739,7 @@ a[href^="tel:"] {
     line-height: 1.6;
     letter-spacing: -0.01em;
     background: linear-gradient(180deg, #f5f8fc 0%, #eaf0f7 100%);
-    border: 4px solid rgba(62, 83, 112, 0.15);
+    border: 3px solid rgba(62, 83, 112, 0.15);
     border-radius: 4px 16px 16px 16px;
     box-shadow: 0 2px 8px rgba(62, 83, 112, 0.07);
     overflow: hidden;

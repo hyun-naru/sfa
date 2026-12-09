@@ -591,11 +591,13 @@ a[href^="tel:"] {
     font-size: 1.4rem;
     line-height: 1.5;
     word-break: break-word;
-    white-space: pre-line;
+    white-space: normal;
     box-sizing: border-box;
     /* box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); 입체감 부여 */
 }
-
+.message.markdown-body {
+    max-width: 100%;
+}
 
 /* 상대방 메시지 */
 .message.received {
@@ -620,6 +622,19 @@ a[href^="tel:"] {
 }
 
 
+/* 상품 Q&A 종료 안내 */
+.message.qna-end-notice {
+    border: 1px solid #00695c;
+    border-left: 5px solid #00695c;
+    color: #263238;
+}
+.message.qna-end-notice strong {
+    color: #00695c;
+    font-weight: 700;
+}
+.message.qna-end-notice p:first-child strong {
+    font-size: 1.05em;
+}
 /* =========================================================
    09. 메시지 입력창
    ========================================================= */

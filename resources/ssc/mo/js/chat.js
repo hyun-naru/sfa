@@ -400,14 +400,22 @@ window.initChat = function() {
 
             // 1-1. 처음으로 버튼 클릭
             if (btn.classList.contains('btn-home')) {
+                endProductQna();//Q&A종료          
                 showFlowLoading(() => {
                     renderStep(null, 1);
                 }, 300);
                 return;
             }
-
+            // 1-2. 첫 단계(data-step="2")로 이동: 현재 진행 중인 플로우 기준
+            if (btn.classList.contains('prev-first')) {
+                showFlowLoading(() => {
+                    renderStep(currentMenuId, 2);
+                }, 300);
+                return;
+            }
             // 2. 이전 버튼 클릭
             if (btn.classList.contains('btn-prev')) {
+                endProductQna();//Q&A종료   
                 showFlowLoading(() => {
                     if (currentStep > 1) {
                         renderStep(currentMenuId, currentStep - 1);
@@ -625,6 +633,28 @@ window.initChat = function() {
     window.initPagingFit = observeAll;   // 페이징을 동적으로 그린 뒤에 호출
     */
 
+    // 상품 Q&A 종료 처리: 선택 문서 초기화 + 채팅에 종료 안내
+    function endProductQna() {
+        if (currentMenuId !== 'REQ-CH-013') return;      // 013 한정
+
+        window.selectedDocs = [];
+
+        document.querySelectorAll('.menu-box[data-menu="REQ-CH-013"]').forEach(function(box) {
+            box.querySelectorAll('.list-btn input[type="checkbox"]').forEach(function(c) { c.checked = false; });
+            const panel = box.querySelector('.checking-list');
+            if (panel && panel.render) panel.render();
+        });
+
+        setChatOpen(true); // 안내가 바로 보이도록 채팅 열기
+        appendMessage(
+            '**상품 Q&A가 종료되었습니다.**\n' +
+            '지금부터는 **일반대화가 진행**됩니다.\n' +
+            '새로운 상품 Q&A를 하시려면 **상품 Q&A버튼을 누르시고 다시 진행**해 주세요.',
+            'received'
+        );
+        const last = document.getElementById('chatMessages').lastElementChild;
+        if (last) last.classList.add('qna-end-notice');
+    }
     
     const branch = document.getElementById('btnBranch');
     const support = document.getElementById('btnSupport');
@@ -722,14 +752,58 @@ window.receiveMessage = function(text) {
     appendMessage(text, 'received');
 };
 
+// window.appendMessage = function(text, type) {
+//     const chatMessages = document.getElementById('chatMessages');
+//     if (!chatMessages) return;
+
+//     const messageDiv = document.createElement('div');
+//     messageDiv.classList.add('message', type);
+//     messageDiv.textContent = text;
+    
+//     chatMessages.appendChild(messageDiv);
+//     chatMessages.scrollTop = chatMessages.scrollHeight;
+// };
+// 마크다운 렌더링 (HTML에 들여쓰기된 텍스트도 처리)
+window.renderMarkdown = function(el) {
+    if (!el || !window.marked || !window.DOMPurify) return;
+    const raw = el.textContent.replace(/\r/g, '');
+    const lines = raw.split('\n');
+    // 공통 들여쓰기 제거 (4칸 이상이면 마크다운이 코드 블록으로 인식하므로 필수)
+    const indents = lines.filter(function(l) { return l.trim(); })
+        .map(function(l) { return l.match(/^\s*/)[0].length; });
+    const min = indents.length ? Math.min.apply(null, indents) : 0;
+    const text = lines.map(function(l) { return l.slice(min); }).join('\n').trim();
+
+    const opts = { breaks: true };
+    const html = marked.parse ? marked.parse(text, opts) : marked(text, opts);
+    el.classList.add('markdown-body');
+    el.innerHTML = DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+    el.querySelectorAll('a').forEach(function(a) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+    });
+};
+
 window.appendMessage = function(text, type) {
     const chatMessages = document.getElementById('chatMessages');
     if (!chatMessages) return;
 
     const messageDiv = document.createElement('div');
     messageDiv.classList.add('message', type);
-    messageDiv.textContent = text;
+    messageDiv.textContent = text;                 // 우선 텍스트로 넣고
+    if (type === 'received') window.renderMarkdown(messageDiv);   // 답변만 마크다운 변환
     
     chatMessages.appendChild(messageDiv);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 };
+
+// 페이지에 미리 들어 있는 답변 말풍선도 변환 (실제 연동 시 이 부분은 필요 없음)
+function initStaticMarkdown() {
+    document.querySelectorAll('#chatMessages .message.received:not(.docs-notice):not(.markdown-body)')
+        .forEach(window.renderMarkdown);
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStaticMarkdown);
+} else {
+    initStaticMarkdown();
+}

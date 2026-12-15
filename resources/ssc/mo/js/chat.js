@@ -92,6 +92,61 @@ window.initAccordion = function(root) {
     });
 };
 
+// 증권번호 복사 (모니터링 결과 REQ-CH-002 카드, 보완건 조회 REQ-CH-024 카드에 삽입)
+function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject) {      // http / 구형 브라우저 대비
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy') ? resolve() : reject(); }
+        catch (err) { reject(err); }
+        document.body.removeChild(ta);
+    });
+}
+
+window.initCopyPolicyNo = function(root) {
+    (root || document).querySelectorAll('.menu-box[data-menu="REQ-CH-002"] .acc-item:not([data-copy]), .menu-box[data-menu="REQ-CH-024"] .acc-item:not([data-copy])').forEach(function(card) {
+        const numEl = card.querySelector('.acc-head .tit > .policy-number');
+        const inner = card.querySelector('.acc-inner');
+        if (!numEl || !inner) return;
+        const no = numEl.textContent.trim();
+        card.setAttribute('data-copy', '1');
+
+        const row = document.createElement('span');
+        row.className = 'info copy-row';
+        row.innerHTML = '<span>증권번호 : </span><span></span>';
+        row.lastChild.textContent = no;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-copy';
+        btn.setAttribute('aria-label', '증권번호 ' + no + ' 복사');
+        btn.textContent = '복사';
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            copyText(no).then(function() {
+                btn.textContent = '복사됨';
+                btn.classList.add('done');
+            }).catch(function() {
+                btn.textContent = '복사 실패';
+            }).finally(function() {
+                setTimeout(function() {
+                    btn.textContent = '복사';
+                    btn.classList.remove('done');
+                }, 1500);
+            });
+        });
+        row.appendChild(btn);
+        inner.insertBefore(row, inner.firstChild);
+    });
+};
+
 // 하단 액션바에 '처음으로' 버튼 삽입 (액션바 없는 단계는 단독 바 생성)
 function initHomeButtons() {
     document.querySelectorAll('.menu-box').forEach(function(box) {
@@ -258,6 +313,7 @@ window.initChat = function() {
     if (!flow01) return;
 
     window.initAccordion();//아코디언 리스트 조회 후 호출 필요
+    window.initCopyPolicyNo();
 
     initHomeButtons();
     initCheckingList();//문서체크

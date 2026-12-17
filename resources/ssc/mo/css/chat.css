@@ -434,7 +434,13 @@
     display: block;
     width: 100%;
 }
+/* 검색 조건 전환: 선택되지 않은 입력창(래퍼 포함) 숨김 */
+.chage-inp .srchIpt .ipt.is-off { display: none; }
+.chage-inp .srchIpt .iptWrap:has(> .ipt.is-off) { display: none; }
 
+/* 입력창 래퍼가 위쪽 간격 규칙에 걸려 밀리지 않도록 */
+.chat-content .flow-content .chage-inp .srchIpt { margin-top: 4px; }
+.chat-content .flow-content .chage-inp .srchIpt .iptWrap { margin-top: 0; }
 
 .list-btn {
     display: flex;
@@ -911,6 +917,7 @@ button[class*="flag_"]:disabled {
     color: #fff;
     background: #00695c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat 8px center / 15px 15px;
 }
+
 /* ---------------------------------------------------------
    10. 처음으로 버튼 (하단 액션바)
    --------------------------------------------------------- */
@@ -938,12 +945,11 @@ button[class*="flag_"]:disabled {
 }
 
 .setFlex.sel-search > div:first-child {
-    flex: 1;
+    flex: 1.1;
 }
 .setFlex.sel-search > div:last-child {
     flex: 2;
 }
-
 .chat-content .formList .itemTh {
     font-size: 1.6rem;
 }

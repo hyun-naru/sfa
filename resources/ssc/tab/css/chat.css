@@ -455,6 +455,8 @@ button.flag.reverse {
 .setBtnAdd select.ipt {
     margin: 0;
 }
+/* 검색 조건 전환: 선택되지 않은 입력창 숨김 */
+.search-item.chage-inp > .iptWrap.is-off { display: none; }
 .flow-content .iptFilt.div_2 {
     display: flex;
     flex-wrap: wrap;
@@ -484,6 +486,7 @@ button.flag.reverse {
     min-height: 48px;
     padding: 10px 19px 9px;
 }
+
 .list-btn {
     display: flex;
     flex-direction: column;
